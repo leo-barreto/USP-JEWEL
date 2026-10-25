@@ -185,6 +185,9 @@ C--hydro auxiliary files
       CHARACTER*200 INITVTXF, CUSTOMN0F
       LOGICAL IDEALN0
 
+      COMMON /BOUNDCUSTOMN0/ mintboundn0, maxtboundn0
+      double precision mintboundn0, maxtboundn0
+
 
       ! Load n0array from CUSTOMN0F
       tempmap = 0.0
@@ -194,6 +197,9 @@ C--hydro auxiliary files
       if (IDEALN0) then
           write(logfid,*) 
      &'Assuming ideal number density (propto T ** 3).'
+          
+          mintboundn0 = 0.d0
+          maxtboundn0 = 0.d0
       else 
           write(*,*) 'Loading n0 custom function from ', CUSTOMN0F
           write(logfid,*) 'read n0 interpolation table from ', CUSTOMN0F
@@ -210,6 +216,9 @@ C--hydro auxiliary files
           end do
 
           close(1)
+          
+          mintboundn0 = minval(tempmap)
+          maxtboundn0 = maxval(tempmap)
 
 
           if (nlines .gt. 2001 .or. nlines .lt. 2) then
@@ -413,6 +422,8 @@ C--hydro auxiliary files
       IMPLICIT NONE
       COMMON/logfile/logfid
       INTEGER logfid
+      COMMON /BOUNDCUSTOMN0/ mintboundn0, maxtboundn0
+      double precision mintboundn0, maxtboundn0
 C--number density parameters
       common/n0par/ densconst, n0array(2000), tempn0array(2000),
      &temparraymaxpos, temparrayminpos
@@ -425,8 +436,8 @@ C--local variables
       interpolaten0 = 0.d0
 
       ! Flag if out of bounds
-      if ((T .lt. minval(tempn0array)) .or.
-     &(T .gt. maxval(tempn0array))) then
+      if ((T .lt. mintboundn0) .or.
+     &(T .gt. maxtboundn0)) then
           write(logfid,*) 
      &"Temperature out of CUSTOMN0F bounds in INTERPOLATEN0"
           write(logfid,*) "Will continue with n0 = 0 (no density)"
