@@ -1587,31 +1587,6 @@ C--as well as its highest temperature
       END
 
 
-      DOUBLE PRECISION FUNCTION MEDPART(X4,Y4,Z4,T4)
-      IMPLICIT NONE
-      COMMON/MEDPARAMINT/TAUI,TI,TC,D3,ZETA3,D,
-     &N0,SIGMANN,A,WOODSSAXON,MODMED,MEDFILELIST
-      DOUBLE PRECISION TAUI,TI,TC,ALPHA,BETA,GAMMA,D3,ZETA3,D,N0,
-     &SIGMANN
-      INTEGER A
-      LOGICAL WOODSSAXON,MODMED,MEDFILELIST
-      COMMON/MEDPARAM/CENTRMIN,CENTRMAX,BREAL,CENTR,RAU,
-     & NX,NY,NT,NF,DX,DT,XMAX,XMIN,TMAX
-      INTEGER NX,NY,NT,NF
-      DOUBLE PRECISION DX,DT,XMAX,XMIN,TMAX
-      DOUBLE PRECISION CENTRMIN,CENTRMAX,BREAL,CENTR,RAU
-      common/grid/timesteps(60),tprofile(834,834,60),vtxmap(834,834)
-      double precision timesteps,tprofile,vtxmap
-      !common/gridvel/ux(834,834,60),uy(834,834,60)
-      double precision ux,uy
-      DOUBLE PRECISION X4,Y4,Z4,T4
-      DOUBLE PRECISION STEP
-      DOUBLE PRECISION TAU,interpolate
-      STEP=(XMAX-XMIN)/(NX-1)
-      TAU=SQRT(T4**2-Z4)
-      TAU=0.0d0
-      MEDPART=interpolate(X4,Y4,tau,1)
-      END
 
       DOUBLE PRECISION FUNCTION MEDDERIV(XVAL,W)
       IMPLICIT NONE
@@ -1636,34 +1611,6 @@ C--XVAL corresponds to z-coordinate
       ENDIF
       END
 
-      DOUBLE PRECISION FUNCTION INTEGRATE(TPROF)
-      IMPLICIT NONE
-      DOUBLE PRECISION TPROF,XMAX,XMIN,YMAX,YMIN,STEP
-      DOUBLE PRECISION TERM
-      DOUBLE PRECISION INTERMED(100)
-      INTEGER N,I,J
-      XMAX=10.d0
-      XMIN=-10.d0
-      YMAX=10.d0
-      YMIN=-10.d0
-      N=FLOOR(MAX((XMAX-XMIN+2*STEP)/(2*STEP),0.d0))
-      INTEGRATE=0.d0
-      DO 10 I=1,N
-          TERM=0.d0
-          INTERMED(I)=0.d0
-          DO 20 J=1,N
-              TERM=(STEP/3)*(TPROF(I,J)+TPROF(I,J+2)
-     &        +4*TPROF(I,J+1))
-              INTERMED(I)=INTERMED(I)+TERM
-20        CONTINUE
-10    CONTINUE
-      TERM=0.d0
-      DO 30 I=1,N
-          TERM=(STEP/3)*(INTERMED(I)+INTERMED(I+2)
-     &    +4*INTERMED(I+1))
-          INTEGRATE=INTEGRATE+TERM
-30    CONTINUE
-      END
 
 
       subroutine printhydroheader(fid)
