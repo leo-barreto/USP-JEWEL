@@ -129,9 +129,16 @@ C--identifier of log file
       common/logfile/logfid
       integer logfid
 C--grid parameters
-      common/gridpar/ gdt,gdx,gxmax,gxmin,gnx,gny,gnt
-      double precision gdt,gdx,gxmax,gxmin
-      integer gnx,gny,gnt
+      ! common/gridpar/ gdt,gdx,gxmax,gxmin,gnx,gny,gnt
+      ! double precision gdt,gdx,gxmax,gxmin
+      ! integer gnx,gny,gnt
+      ! common/gridpar/ gdt,gdx,gxmax,gxmin,gnx,gny,gnt
+      ! double precision gdt,gdx,gxmax,gxmin,s
+      ! integer gnx,gny,gnt,probcounter
+      common/gridpar/ gridxn, gridyn, gridxmin, gridxmax, gridymin,
+     &gridymax
+      double precision gridxmin, gridxmax, gridymin, gridymax
+      integer gridxn, gridyn
 
       DATA RAU/10./
       DATA D3/0.9d0/
@@ -184,12 +191,17 @@ C--hydro settings
       TVELMAXLIM=0.927d0   ! Approx vUSP+TRENTo uT lim (PbPb 5TeV)
       ! Temperature assumption before TAU0, i.e. F => T(tau < tau0) = 0
       PRETAUHYDRO=.false.
-      !GRIDN=834     ! Number of points in grid (per dimension)
       INITVTXF='initvertexmap.dat'  ! Initial vertex map file
       INITVTXORIG=.false.   ! Fix hard scattering to origin
       ! Logical for using n0 propto T ** 3, ignores CUSTOMN0F if true
       IDEALN0=.false.  
       CUSTOMN0F='n0proptoentropy_derv21_Tmax675.dat'  ! Custom n0 function file
+      GRIDXN=834     ! Number of points in x grid
+      GRIDYN=834     ! Number of points in y grid
+      GRIDXMIN=-25.d0     ! Lower limite of x grid (in fm)
+      GRIDXMAX=25.d0     ! Higher limite of x grid (in fm)
+      GRIDYMIN=-25.d0     ! Lower limite of y grid (in fm)
+      GRIDXMIN=25.d0     ! Higher limite of y grid (in fm)
 
       ! Print program info
       call printhydroheader(logfid)
@@ -249,8 +261,6 @@ C--read settings from file
             READ(BUFFER,*,IOSTAT=IOS) TVELMAXLIM
           ELSE IF (LABEL=="PRETAUHYDRO") THEN
             READ(BUFFER,*,IOSTAT=IOS) PRETAUHYDRO
-          !ELSE IF (LABEL=="GRIDN") THEN
-            !READ(BUFFER,*,IOSTAT=IOS) GRIDN
           ELSE IF (LABEL=="INITVTXF") THEN
             READ(BUFFER,*,IOSTAT=IOS) INITVTXF
           ELSE IF (LABEL=="INITVTXORIG") THEN
@@ -264,6 +274,18 @@ C--read settings from file
             READ(BUFFER,*,IOSTAT=IOS) boost
           ELSE IF (LABEL=="BREAL") THEN
             READ(BUFFER,*,IOSTAT=IOS) breal
+          ELSE IF (LABEL=="GRIDXN") THEN
+            READ(BUFFER,*,IOSTAT=IOS) GRIDXN
+          ELSE IF (LABEL=="GRIDYN") THEN
+            READ(BUFFER,*,IOSTAT=IOS) GRIDYN
+          ELSE IF (LABEL=="GRIDXMIN") THEN
+            READ(BUFFER,*,IOSTAT=IOS) GRIDXMIN
+          ELSE IF (LABEL=="GRIDXMAX") THEN
+            READ(BUFFER,*,IOSTAT=IOS) GRIDXMAX
+          ELSE IF (LABEL=="GRIDYMIN") THEN
+            READ(BUFFER,*,IOSTAT=IOS) GRIDYMIN
+          ELSE IF (LABEL=="GRIDYXMAX") THEN
+            READ(BUFFER,*,IOSTAT=IOS) GRIDYMAX
 
 	  else
        write(logfid,*)'unknown label ',label
@@ -314,12 +336,17 @@ C--read settings from file
       write(logfid,*)'BOOSTTR     = ',BOOSTTR
       write(logfid,*)'TVELMAXLIM  = ',TVELMAXLIM
       write(logfid,*)'PRETAUHYDRO = ',PRETAUHYDRO
-      !write(logfid,*)'GRIDN       = ',GRIDN
       write(logfid,*)'INITVTXF    = ',INITVTXF
       write(logfid,*)'INITVTXORIG = ',INITVTXORIG
       write(logfid,*)'IDEALN0     = ',IDEALN0
       write(logfid,*)'CUSTOMN0F   = ',CUSTOMN0F
       write(logfid,*)'BOOSTZ      = ',boost
+      write(logfid,*)'GRIDXN      = ',GRIDXN
+      write(logfid,*)'GRIDYN      = ',GRIDYN
+      write(logfid,*)'GRIDXMIN    = ',GRIDXMIN
+      write(logfid,*)'GRIDXMAX    = ',GRIDXMAX
+      write(logfid,*)'GRIDYMIN    = ',GRIDYMIN
+      write(logfid,*)'GRIDYMAX    = ',GRIDYMAX
       write(logfid,*)
       write(logfid,*)
       write(logfid,*)
@@ -1375,9 +1402,13 @@ C--hydrodynamic limits
       LOGICAL BOOSTTR, GLOBALLIMS, PRETAUHYDRO
       DOUBLE PRECISION tempmdmin
 C--grid parameters
-      common/gridpar/ gdt,gdx,gxmax,gxmin,gnx,gny,gnt
-      double precision gdt,gdx,gxmax,gxmin,s
-      integer gnx,gny,gnt,probcounter
+      ! common/gridpar/ gdt,gdx,gxmax,gxmin,gnx,gny,gnt
+      ! double precision gdt,gdx,gxmax,gxmin,s
+      ! integer gnx,gny,gnt,probcounter
+      common/gridpar/ gridxn, gridyn, gridxmin, gridxmax, gridymin,
+     &gridymax
+      double precision gridxmin, gridxmax, gridymin, gridymax
+      integer gridxn, gridyn
       COMMON/MDFAC/MDFACTOR,MDSCALEFAC
       DOUBLE PRECISION MDFACTOR,MDSCALEFAC
 C--number density parameters
@@ -1415,7 +1446,9 @@ C--hydro auxiliary files
 
       call reader(medfile,834,60,timesteps,tprofile,u,utheta)
 
-      call read_initvtx(834, tprofile, vtxmap)
+      if (.not. INITVTXORIG) then
+        call read_initvtx(834, tprofile, vtxmap)
+      end if
       
 
       velmaximum = 0.d0
